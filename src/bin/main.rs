@@ -11,6 +11,7 @@ use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::main;
 use esp_hal::time::{Duration, Instant};
+use esp_hal::uart::{Config as UARTConfig, Uart};
 use log::info;
 
 // This creates a default app-descriptor required by the esp-idf bootloader.
@@ -23,17 +24,21 @@ esp_bootloader_esp_idf::esp_app_desc!();
 )]
 #[main]
 fn main() -> ! {
-    // generator version: 1.1.0
-
     esp_println::logger::init_logger_from_env();
 
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let _peripherals = esp_hal::init(config);
+    let mut uart0 = Uart::new(
+        _peripherals.UART0, 
+        UARTConfig::default()).expect("REASON")
+    .with_rx(_peripherals.GPIO17)
+    .with_tx(_peripherals.GPIO16);
 
     loop {
         info!("Hello world!");
+        uart0.write(b"Hello, world!").expect("kk");
         let delay_start = Instant::now();
-        while delay_start.elapsed() < Duration::from_millis(500) {}
+        while delay_start.elapsed() < Duration::from_millis(1_000) {}
     }
 
     // for inspiration have a look at the examples at https://github.com/esp-rs/esp-hal/tree/esp-hal-v~1.0/examples
