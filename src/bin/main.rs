@@ -15,9 +15,12 @@
  * DISPLAY PANEL 	   IPS 	       Touch Type 	    Capacitive
 */
 
-use embedded_hal::spi::{Operation, SpiDevice};
+use carbon::driver::JD9853Driver;
+use embedded_hal::delay::DelayNs;
+use embedded_hal_bus::spi::ExclusiveDevice;
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
+use esp_hal::delay::Delay;
 use esp_hal::gpio::{Level, Output, OutputConfig};
 use esp_hal::main;
 use esp_hal::spi::Mode as SpiMode;
@@ -28,35 +31,6 @@ use log::info;
 
 pub const DISPLAY_WIDTH: usize = 172;
 pub const DISPLAY_HEIGHT: usize = 320;
-pub const TAG: &str = "JD9853";
-
-pub struct JD9853Driver<SPI> {
-    spi: SPI,
-}
-
-impl<SPI> JD9853Driver<SPI>
-where
-    SPI: SpiDevice,
-{
-    pub fn new(spi: SPI) -> Self {
-        Self { spi }
-    }
-
-    pub fn read(&mut self) -> Result<[u8; 2], MyError<SPI::Error>> {
-        let mut buf = [0; 2];
-
-        self.spi
-            .transaction(&mut [Operation::Write(&[0x90]), Operation::Read(&mut buf)])
-            .map_err(MyError::Spi)?;
-
-        Ok(buf)
-    }
-}
-
-#[derive(Copy, Clone, Debug)]
-pub enum MyError<SPI> {
-    Spi(SPI),
-}
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -90,8 +64,15 @@ fn main() -> ! {
     //DIN
     .with_mosi(_peripherals.GPIO2);
 
-    let _cs_spi_lcd = Output::new(_peripherals.GPIO14, Level::Low, OutputConfig::default());
+    let _cs_spi_lcd = Output::new(_peripherals.GPIO14, Level::High, OutputConfig::default());
 
+    let mut delay = Delay::new();
+    delay.delay_ms(1_000 as u32);
+    let _spi_device = ExclusiveDevice::new(_spi_bus, _cs_spi_lcd, delay).unwrap();
+    info!("{:?}", _spi_device.bus());
+
+    let mut lcd = JD9853Driver::new(_spi_device);
+    info!("{:?}", lcd.read().unwrap());
 
     info!("ESP32-c6 touch LCD 1.47 start.");
     loop {

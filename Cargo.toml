@@ -9,7 +9,7 @@ name = "carbon"
 path = "./src/bin/main.rs"
 
 [dependencies]
-esp-hal = { version = "~1.0", features = ["esp32c6", "log-04"] }
+esp-hal = { version = "~1.0", features = ["esp32c6", "log-04", "unstable"] }
 
 
 esp-bootloader-esp-idf = { version = "0.4.0", features = ["esp32c6", "log-04"] }
@@ -25,6 +25,7 @@ esp-println = { version = "0.16.1", features = ["esp32c6", "log-04"] }
 embedded-hal = "1.0.0"
 embedded-graphics = "0.8.1"
 display-interface = "0.5.0"
+embedded-hal-bus = "0.3.0"
 
 
 [profile.dev]
