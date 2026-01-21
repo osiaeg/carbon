@@ -22,6 +22,9 @@ esp-backtrace = { version = "0.18.1", features = [
   "println",
 ] }
 esp-println = { version = "0.16.1", features = ["esp32c6", "log-04"] }
+embedded-hal = "1.0.0"
+embedded-graphics = "0.8.1"
+display-interface = "0.5.0"
 
 
 [profile.dev]
