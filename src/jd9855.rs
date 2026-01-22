@@ -11,6 +11,7 @@ pub const FRAME_SIZE: usize = DISPLAY_WIDTH * DISPLAY_HEIGHT * 2;
 
 bitflags! {
     pub struct Cmd: u8 {
+        /// No Operation
         const NOP = 0x00;
         /// Sleep Out
         const SLPOUT = 0x11;
@@ -32,5 +33,13 @@ bitflags! {
         const MADCTL = 0x36;
         /// Interface Pixel Format
         const COLMOD = 0x3A;
+        /// Read display pixel format
+        const RDDCOLMOD = 0x0C;
+        /// Read display pixel mode
+        const RDDIM = 0x0D;
+        /// Read display ID
+        const RDDIDIF = 0x04;
+        /// Read Red Color
+        const RDRED = 0x06;
     }
 }
