@@ -26,6 +26,7 @@ embedded-hal = "1.0.0"
 embedded-graphics = "0.8.1"
 display-interface = "0.5.0"
 embedded-hal-bus = "0.3.0"
+bitflags = "2.10.0"
 
 
 [profile.dev]

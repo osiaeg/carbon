@@ -16,7 +16,7 @@
 */
 
 use carbon::driver::JD9853Driver;
-use embedded_hal::delay::DelayNs;
+use carbon::jd9855::Cmd;
 use embedded_hal_bus::spi::ExclusiveDevice;
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
@@ -28,9 +28,6 @@ use esp_hal::spi::master::{Config as SpiConfig, Spi};
 use esp_hal::time::{Duration, Instant, Rate};
 use esp_hal::uart::{Config as UARTConfig, Uart};
 use log::info;
-
-pub const DISPLAY_WIDTH: usize = 172;
-pub const DISPLAY_HEIGHT: usize = 320;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -64,21 +61,23 @@ fn main() -> ! {
     //DIN
     .with_mosi(_peripherals.GPIO2);
 
-    let _cs_spi_lcd = Output::new(_peripherals.GPIO14, Level::High, OutputConfig::default());
+    let _lcd_dc = Output::new(_peripherals.GPIO15, Level::Low, OutputConfig::default());
+    let lcd_cs = Output::new(_peripherals.GPIO14, Level::High, OutputConfig::default());
 
     let mut delay = Delay::new();
-    delay.delay_ms(1_000 as u32);
-    let _spi_device = ExclusiveDevice::new(_spi_bus, _cs_spi_lcd, delay).unwrap();
-    info!("{:?}", _spi_device.bus());
+    let _spi_device = ExclusiveDevice::new(_spi_bus, lcd_cs, &mut delay).unwrap();
 
     let mut lcd = JD9853Driver::new(_spi_device);
+    lcd.init();
     info!("{:?}", lcd.read().unwrap());
 
+    // info!("0x{:x?}", Cmd::DISPON.bits());
     info!("ESP32-c6 touch LCD 1.47 start.");
     loop {
         info!("Hello world!");
         _uart0.write(b"Hello, world!\r\n").expect("kk");
         _uart0.flush().expect("ll");
+        _lcd_dc.set_low();
         let delay_start = Instant::now();
         while delay_start.elapsed() < Duration::from_millis(1_000) {}
     }
