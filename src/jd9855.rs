@@ -1,5 +1,7 @@
 //! Single-chip controller/driver for 262K-color
 
+use core::error::Error;
+
 use bitflags::bitflags;
 
 pub const DISPLAY_WIDTH: usize = 172;
@@ -43,3 +45,17 @@ bitflags! {
         const RDRED = 0x06;
     }
 }
+
+pub struct Jd9853LcdInitCmd {
+    cmd: u8,
+    data: u8,
+    data_bytes: usize,
+    delay_ms: u16,
+}
+
+pub struct Jd9853VendorConfig {
+    init_cmd: Jd9853LcdInitCmd,
+    init_cmd_size: u16,
+}
+
+fn esp_lcd_new_panel_jd9853(io: esp_lcd_panel_io_handle) -> Error {}
